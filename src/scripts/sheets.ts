@@ -15,9 +15,32 @@ dotenv.config();
 // g.options({ http2: false });
 
 const googleCredentials = JSON.parse(process.env.GOOGLE_JSON);
+
+if (!googleCredentials) {
+    throw new Error('GOOGLE_JSON environment variable is not defined');
+}
+
+// Ruta al archivo google.json
+const googleJsonPath = path.join(process.cwd(), 'google.json');
+
+// Verifica si el archivo google.json existe, si no, lo crea
+if (!fs.existsSync(googleJsonPath)) {
+    try {
+        fs.writeFileSync(googleJsonPath, JSON.stringify(googleCredentials, null, 2));
+        console.log('google.json file created successfully.');
+    } catch (error) {
+        throw new Error(`Failed to write google.json file: ${error.message}`);
+    }
+} else {
+    console.log('google.json file already exists.');
+}
+
+
+
+
 const auth = new google.auth.GoogleAuth({
   //keyFile: 'google.json',
-  keyFile: 'google.Credentials',
+  keyFile: 'google.json',
   scopes: ['https://www.googleapis.com/auth/spreadsheets'],
 });
 
